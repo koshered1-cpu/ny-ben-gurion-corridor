@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: ny-tlv-corridor
+    env: node
+    plan: starter
+    buildCommand: npm install
+    startCommand: npm start
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: ONEWAY_THRESHOLD
+        value: "200"
+      - key: ROUNDTRIP_THRESHOLD
+        value: "400"
+      - key: SMTP_FROM
+        value: "NY-Ben Gurion Corridor <noreply@nytlvcorridor.com>"

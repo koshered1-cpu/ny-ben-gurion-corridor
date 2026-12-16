@@ -1,0 +1,16 @@
+{
+  "name": "The New York–Ben Gurion Corridor",
+  "short_name": "NY–TLV Corridor",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#07111E",
+  "theme_color": "#07111E",
+  "icons": [
+    {
+      "src": "/assets/logo.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg",
+      "purpose": "any maskable"
+    }
+  ]
+}
