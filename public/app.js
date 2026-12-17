@@ -889,4 +889,98 @@ document.addEventListener('keydown', e => {
     return false;
   }
 });
+// --- Live API Status Badge & In-Flight Tracker ---
+(function initLiveFeatures() {
+  const dateInput = document.getElementById('track-date-input');
+  if (dateInput && !dateInput.value) {
+    dateInput.value = new Date().toISOString().slice(0, 10);
+  }
 
+  const badge = document.getElementById('live-api-badge');
+  if (badge) {
+    fetch('/api/health')
+      .then(r => r.json())
+      .then(h => {
+        if (h.liveFaresConfigured && h.liveTrackingConfigured) {
+          badge.textContent = 'Live Fares & Radar Active';
+          badge.className = 'text-xs font-semibold px-3 py-1.5 rounded-full bg-emerald-100 text-emerald-800';
+        } else {
+          badge.textContent = 'Waiting for Render API Keys';
+          badge.className = 'text-xs font-semibold px-3 py-1.5 rounded-full bg-amber-100 text-amber-800';
+        }
+      })
+      .catch(() => {
+        badge.textContent = 'Live feed offline';
+      });
+  }
+
+  async function trackFlight(flightNum, dateStr) {
+    const out = document.getElementById('live-track-result');
+    if (!out) return;
+    out.classList.remove('hidden');
+    out.innerHTML = `<p class="text-sm font-semibold text-slate-600">Fetching live status for ${flightNum}...</p>`;
+
+    try {
+      const q = dateStr ? `?date=${encodeURIComponent(dateStr)}` : '';
+      const r = await fetch(`/api/track/${encodeURIComponent(flightNum)}${q}`);
+      const data = await r.json();
+      if (!r.ok) {
+        out.innerHTML = `<p class="text-sm font-semibold text-rose-700">${data.error || 'Flight not found.'}</p>`;
+        return;
+      }
+
+      const loc = data.location;
+      const posHtml = loc
+        ? `<div class="mt-4 grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs bg-white p-3 rounded-xl border border-slate-200">
+             <div><div class="text-slate-400">Position</div><div class="font-bold text-navy-900">${loc.lat.toFixed(2)}, ${loc.lon.toFixed(2)}</div></div>
+             <div><div class="text-slate-400">Altitude</div><div class="font-bold text-navy-900">${loc.altitudeFt ? loc.altitudeFt.toLocaleString() + ' ft' : '—'}</div></div>
+             <div><div class="text-slate-400">Ground Speed</div><div class="font-bold text-navy-900">${loc.groundSpeedKts ? loc.groundSpeedKts + ' kts' : '—'}</div></div>
+             <div><div class="text-slate-400">Heading</div><div class="font-bold text-navy-900">${loc.trueTrackDeg != null ? loc.trueTrackDeg + '°' : '—'}</div></div>
+           </div>`
+        : `<p class="mt-3 text-xs text-slate-500">Live airborne GPS position appears once the aircraft is in flight and broadcasting ADS-B.</p>`;
+
+      out.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-200">
+          <div>
+            <div class="text-lg font-extrabold text-navy-900">${data.airline} ${data.flightNum}</div>
+            <div class="text-xs text-slate-500">${data.aircraft || 'Aircraft TBD'}${data.registration ? ' · ' + data.registration : ''}</div>
+          </div>
+          <span class="px-3 py-1 rounded-full bg-navy-900 text-amber-300 text-xs font-bold">${data.status}</span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-3 text-sm">
+          <div class="bg-white p-3 rounded-xl border border-slate-200">
+            <div class="text-[11px] font-bold text-slate-400 uppercase">Departure · ${data.departure.airport}</div>
+            <div class="font-bold text-navy-900 mt-0.5">${data.departure.revised || data.departure.scheduled || '—'}</div>
+            <div class="text-xs text-slate-500">Term ${data.departure.terminal || '—'} · Gate ${data.departure.gate || '—'}</div>
+          </div>
+          <div class="bg-white p-3 rounded-xl border border-slate-200">
+            <div class="text-[11px] font-bold text-slate-400 uppercase">Arrival · ${data.arrival.airport}</div>
+            <div class="font-bold text-navy-900 mt-0.5">${data.arrival.revised || data.arrival.scheduled || '—'}</div>
+            <div class="text-xs text-slate-500">Term ${data.arrival.terminal || '—'} · Gate ${data.arrival.gate || '—'}${data.arrival.baggageBelt ? ' · Belt ' + data.arrival.baggageBelt : ''}</div>
+          </div>
+        </div>
+        ${posHtml}
+      `;
+    } catch (err) {
+      out.innerHTML = `<p class="text-sm font-semibold text-rose-700">Could not reach live tracking server.</p>`;
+    }
+  }
+
+  const form = document.getElementById('live-track-form');
+  if (form) {
+    form.addEventListener('submit', e => {
+      e.preventDefault();
+      const num = document.getElementById('track-flight-input').value.trim().toUpperCase();
+      if (num) trackFlight(num, dateInput ? dateInput.value : '');
+    });
+  }
+
+  document.querySelectorAll('.quick-track-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const num = btn.dataset.quickTrack;
+      const inp = document.getElementById('track-flight-input');
+      if (inp) inp.value = num;
+      trackFlight(num, dateInput ? dateInput.value : '');
+    });
+  });
+})();

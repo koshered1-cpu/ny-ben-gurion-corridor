@@ -436,7 +436,41 @@
         </div>
       </div>
     </section>
+<!-- Live In-Flight Tracker -->
+    <section id="tracker-section" class="bg-white rounded-3xl border border-slate-200 p-5 sm:p-8 shadow-sm space-y-5">
+      <div class="flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <div class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-emerald-600 mb-1">
+            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> Live Corridor Radar
+          </div>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-navy-900">Track a Flight in Real Time</h2>
+          <p class="text-sm text-slate-600 mt-1">Check live status, gates, delays, altitude, speed, and GPS position for any NY ↔ TLV flight.</p>
+        </div>
+        <span id="live-api-badge" class="text-xs font-semibold px-3 py-1.5 rounded-full bg-slate-100 text-slate-600">Checking live feed...</span>
+      </div>
 
+      <form id="live-track-form" class="flex flex-col sm:flex-row gap-2.5">
+        <input type="text" id="track-flight-input" placeholder="Enter flight # (e.g. LY2, UA84, DL248)" required
+               class="flex-1 h-11 px-4 rounded-xl border border-slate-300 bg-slate-50 text-sm font-semibold uppercase focus:outline-none focus:ring-2 focus:ring-navy-800" />
+        <input type="date" id="track-date-input"
+               class="h-11 px-3 rounded-xl border border-slate-300 bg-slate-50 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-navy-800" />
+        <button type="submit" class="h-11 px-6 rounded-xl bg-navy-900 hover:bg-amber-500 hover:text-navy-950 text-white font-bold text-sm transition">
+          Track Flight
+        </button>
+      </form>
+
+      <div class="flex flex-wrap items-center gap-2 text-xs">
+        <span class="text-slate-500 font-semibold">Quick Track:</span>
+        <button type="button" data-quick-track="LY2" class="quick-track-btn px-2.5 py-1 rounded-full bg-slate-100 hover:bg-slate-200 font-semibold text-navy-900">LY 2</button>
+        <button type="button" data-quick-track="LY8" class="quick-track-btn px-2.5 py-1 rounded-full bg-slate-100 hover:bg-slate-200 font-semibold text-navy-900">LY 8</button>
+        <button type="button" data-quick-track="UA84" class="quick-track-btn px-2.5 py-1 rounded-full bg-slate-100 hover:bg-slate-200 font-semibold text-navy-900">UA 84</button>
+        <button type="button" data-quick-track="UA90" class="quick-track-btn px-2.5 py-1 rounded-full bg-slate-100 hover:bg-slate-200 font-semibold text-navy-900">UA 90</button>
+        <button type="button" data-quick-track="DL248" class="quick-track-btn px-2.5 py-1 rounded-full bg-slate-100 hover:bg-slate-200 font-semibold text-navy-900">DL 248</button>
+        <button type="button" data-quick-track="DL234" class="quick-track-btn px-2.5 py-1 rounded-full bg-slate-100 hover:bg-slate-200 font-semibold text-navy-900">DL 234</button>
+      </div>
+
+      <div id="live-track-result" class="hidden rounded-2xl border border-slate-200 bg-slate-50 p-5"></div>
+    </section>
   </main>
 
   <!-- Footer -->
