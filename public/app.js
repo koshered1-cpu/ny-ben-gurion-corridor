@@ -873,3 +873,20 @@
       renderSchedules();
       renderCrazyDeals();
     });
+// Deter casual right-click & DevTools shortcuts
+document.addEventListener('contextmenu', e => e.preventDefault());
+
+document.addEventListener('keydown', e => {
+  const key = e.key.toLowerCase();
+  const blocked =
+    e.key === 'F12' ||
+    (e.ctrlKey && e.shiftKey && ['i', 'j', 'c'].includes(key)) ||
+    (e.metaKey && e.altKey && ['i', 'j', 'c'].includes(key)) ||
+    ((e.ctrlKey || e.metaKey) && ['u', 's'].includes(key));
+
+  if (blocked) {
+    e.preventDefault();
+    return false;
+  }
+});
+
