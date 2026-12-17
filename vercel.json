@@ -14,7 +14,7 @@
   "rewrites": [
     {
       "source": "/api/(.*)",
-      "destination": "https://YOUR-RENDER-URL.onrender.com/api/$1"
+      "destination": "https://ny-ben-gurion-corridor.onrender.com/api/$1"
     }
   ]
 }
